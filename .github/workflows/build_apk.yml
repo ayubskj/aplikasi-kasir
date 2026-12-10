@@ -10,14 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
           channel: 'stable'
       - name: Siapkan Project Flutter & Install Plugin
         run: |
@@ -35,7 +34,7 @@ jobs:
           # Ubah nama aplikasi di layar HP
           sed -i 's/android:label="kantin_kontainer_fakda"/android:label="Kasir Kantin Fakda"/g' android/app/src/main/AndroidManifest.xml
 
-          # Pasang logo custom jika kamu mengunggah assets/logo.png
+          # Pasang logo custom jika mengunggah assets/logo.png
           if [ -f "/tmp/assets/logo.png" ]; then
             for dir in android/app/src/main/res/mipmap-*; do
               cp /tmp/assets/logo.png "$dir/ic_launcher.png"
