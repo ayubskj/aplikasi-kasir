@@ -19,7 +19,7 @@ jobs:
         with:
           flutter-version: '3.24.0'
           channel: 'stable'
-      - name: Siapkan Project Flutter & Custom Branding
+      - name: Siapkan Project Flutter & Install Plugin
         run: |
           cp lib/main.dart /tmp/main.dart
           mkdir -p /tmp/assets
@@ -29,18 +29,16 @@ jobs:
           rm -rf test
           cp /tmp/main.dart lib/main.dart
 
-          # 1. Custom Nama Aplikasi di Launcher Android (Ubah teks sesuai keinginan)
+          # Install plugin penyimpanan permanen & pemilih foto galeri HP
+          flutter pub add shared_preferences image_picker path_provider
+
+          # Ubah nama aplikasi di layar HP
           sed -i 's/android:label="kantin_kontainer_fakda"/android:label="Kasir Kantin Fakda"/g' android/app/src/main/AndroidManifest.xml
 
-          # 2. Daftarkan folder assets untuk foto menu offline
-          mkdir -p assets/menu
-          cp -r /tmp/assets/* assets/ 2>/dev/null || true
-          sed -i 's/uses-material-design: true/uses-material-design: true\n  assets:\n    - assets\/\n    - assets\/menu\//' pubspec.yaml
-
-          # 3. Custom Logo Aplikasi jika assets/logo.png tersedia
-          if [ -f "assets/logo.png" ]; then
+          # Pasang logo custom jika kamu mengunggah assets/logo.png
+          if [ -f "/tmp/assets/logo.png" ]; then
             for dir in android/app/src/main/res/mipmap-*; do
-              cp assets/logo.png "$dir/ic_launcher.png"
+              cp /tmp/assets/logo.png "$dir/ic_launcher.png"
             done
           fi
 
