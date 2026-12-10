@@ -1,0 +1,28 @@
+name: Build Flutter APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+      - name: Siapkan Project Flutter & Build APK
+        run: |
+          cp lib/main.dart /tmp/main.dart
+          flutter create --org id.ac.uinsalatiga --project-name kantin_kontainer_fakda .
+          rm -rf test
+          cp /tmp/main.dart lib/main.dart
+          flutter build apk --release
+      - name: Upload File APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kantin-fakda-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
