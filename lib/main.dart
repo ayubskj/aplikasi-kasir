@@ -30,7 +30,6 @@ class KantinFakdaPOSApp extends StatelessWidget {
     );
   }
 }
-
 class MenuItem {
   final String id;
   final String nama;
@@ -40,6 +39,7 @@ class MenuItem {
   final Color warnaAksen;
   final bool laris;
   final bool seringDibeli;
+  final String? foto; // Isi URL https://... atau path assets/menu/...
 
   const MenuItem({
     required this.id,
@@ -50,6 +50,7 @@ class MenuItem {
     required this.warnaAksen,
     this.laris = false,
     this.seringDibeli = false,
+    this.foto,
   });
 }
 
@@ -63,16 +64,17 @@ class KasirKantinPage extends StatefulWidget {
 class _KasirKantinPageState extends State<KasirKantinPage> {
   // 21 Daftar Menu Riil sesuai Web Kantin Kontainer FAKDA
   final List<MenuItem> _daftarMenu = const [
-    MenuItem(
-      id: 'm1',
-      nama: 'Tusuk Jajanan (Sosis/Bakso)',
-      kategori: 'Makanan',
-      harga: 1000,
-      ikon: Icons.kebab_dining,
-      warnaAksen: Color(0xFFE06D3B),
-      laris: true,
-      seringDibeli: true,
-    ),
+MenuItem(
+  id: 'm1',
+  nama: 'Tusuk Jajanan (Sosis/Bakso)',
+  kategori: 'Makanan',
+  harga: 1000,
+  ikon: Icons.kebab_dining,
+  warnaAksen: Color(0xFFE06D3B),
+  laris: true,
+  seringDibeli: true,
+  foto: 'assets/menu/sosis.jpg', // atau URL gambar dari web
+),
     MenuItem(
       id: 'c1',
       nama: 'Chiki (Taro/Cheetos/dll)',
@@ -1170,13 +1172,40 @@ class _KasirKantinPageState extends State<KasirKantinPage> {
                                 ),
                                 child: Stack(
                                   children: [
-                                    Center(
-                                      child: Icon(
-                                        item.ikon,
-                                        size: 46,
-                                        color: item.warnaAksen,
+                                      if (item.foto != null)
+                                      Positioned.fill(
+                                        child: ClipRRect(
+                                          borderRadius: const BorderRadius.vertical(
+                                              top: Radius.circular(13)),
+                                          child: item.foto!.startsWith('http')
+                                              ? Image.network(
+                                                  item.foto!,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) => Center(
+                                                    child: Icon(item.ikon,
+                                                        size: 46,
+                                                        color: item.warnaAksen),
+                                                  ),
+                                                )
+                                              : Image.asset(
+                                                  item.foto!,
+                                                  fit: BoxFit.cover,
+                                                  errorBuilder: (_, __, ___) => Center(
+                                                    child: Icon(item.ikon,
+                                                        size: 46,
+                                                        color: item.warnaAksen),
+                                                  ),
+                                                ),
+                                        ),
+                                      )
+                                    else
+                                      Center(
+                                        child: Icon(
+                                          item.ikon,
+                                          size: 46,
+                                          color: item.warnaAksen,
+                                        ),
                                       ),
-                                    ),
                                     Positioned(
                                       top: 8,
                                       left: 8,
