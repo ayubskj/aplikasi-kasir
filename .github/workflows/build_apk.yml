@@ -21,23 +21,47 @@ jobs:
       - name: Siapkan Project Flutter & Install Plugin
         run: |
           cp lib/main.dart /tmp/main.dart
-          mkdir -p /tmp/assets
-          if [ -d "assets" ]; then cp -r assets/* /tmp/assets/; fi
+          mkdir -p /tmp/assets/images/menu
+          if [ -d "assets" ]; then cp -r assets/* /tmp/assets/ 2>/dev/null || true; fi
 
-          flutter create --org id.ac.uinsalatiga --project-name kantin_kontainer_fakda .
+          flutter create --org id.ac.uinsalatiga --project-name aplikasi_kasir_kantin .
           rm -rf test
           cp /tmp/main.dart lib/main.dart
+
+          # Kembalikan folder assets termasuk foto template menu
+          mkdir -p assets/images/menu
+          cp -r /tmp/assets/* assets/ 2>/dev/null || true
 
           # Install plugin penyimpanan permanen & pemilih foto galeri HP
           flutter pub add shared_preferences image_picker path_provider
 
+          # Daftarkan folder assets/images/menu/ ke pubspec.yaml secara aman
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path("pubspec.yaml")
+          text = p.read_text()
+          if "assets/images/menu/" not in text:
+              lines = text.splitlines()
+              out = []
+              inserted = False
+              for line in lines:
+                  out.append(line)
+                  if not inserted and line.strip() == "uses-material-design: true":
+                      out.append("  assets:")
+                      out.append("    - assets/images/menu/")
+                      inserted = True
+              if not inserted:
+                  out.append("\nflutter:\n  assets:\n    - assets/images/menu/")
+              p.write_text("\n".join(out) + "\n")
+          EOF
+
           # Ubah nama aplikasi di layar HP
-          sed -i 's/android:label="kantin_kontainer_fakda"/android:label="Kasir Kantin Fakda"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="aplikasi_kasir_kantin"/android:label="Aplikasi Kasir Kantin"/g' android/app/src/main/AndroidManifest.xml
 
           # Pasang logo custom jika mengunggah assets/logo.png
-          if [ -f "/tmp/assets/logo.png" ]; then
+          if [ -f "assets/logo.png" ]; then
             for dir in android/app/src/main/res/mipmap-*; do
-              cp /tmp/assets/logo.png "$dir/ic_launcher.png"
+              cp assets/logo.png "$dir/ic_launcher.png"
             done
           fi
 
@@ -45,5 +69,5 @@ jobs:
       - name: Upload File APK
         uses: actions/upload-artifact@v4
         with:
-          name: kantin-fakda-apk
+          name: aplikasi-kasir-kantin-apk
           path: build/app/outputs/flutter-apk/app-release.apk
