@@ -9,8 +9,73 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const KantinFakdaPOSApp());
+  runApp(const AplikasiKasirKantinApp());
 }
+
+// ============================================================================
+// DAFTAR TEMPLATE FOTO BAWAAN (assets/images/menu/)
+// ============================================================================
+
+const List<({String label, String path, String kategori})> kTemplateFotoMenu = [
+  (
+    label: 'Tusuk Jajanan',
+    path: 'assets/images/menu/tusuk_jajanan.jpg',
+    kategori: 'Makanan',
+  ),
+  (
+    label: 'Chiki',
+    path: 'assets/images/menu/chiki.jpg',
+    kategori: 'Cemilan',
+  ),
+  (
+    label: 'Roti',
+    path: 'assets/images/menu/roti_sari_roti.jpg',
+    kategori: 'Makanan',
+  ),
+  (
+    label: 'Beng-Beng',
+    path: 'assets/images/menu/beng_beng.jpg',
+    kategori: 'Cemilan',
+  ),
+  (
+    label: 'Pop Mie',
+    path: 'assets/images/menu/pop_mie.jpg',
+    kategori: 'Makanan',
+  ),
+  (
+    label: 'Mie Instan',
+    path: 'assets/images/menu/mie_instan.jpg',
+    kategori: 'Makanan',
+  ),
+  (
+    label: 'Gorengan',
+    path: 'assets/images/menu/gorengan.jpg',
+    kategori: 'Makanan',
+  ),
+  (
+    label: 'Kopi Sachet',
+    path: 'assets/images/menu/kopi_sachet.jpg',
+    kategori: 'Minuman',
+  ),
+  (
+    label: 'Nutrisari',
+    path: 'assets/images/menu/nutrisari_popice.jpg',
+    kategori: 'Minuman',
+  ),
+  (
+    label: 'Susu Sachet',
+    path: 'assets/images/menu/susu_sachet.jpg',
+    kategori: 'Minuman',
+  ),
+  (
+    label: 'Teh / Air',
+    path: 'assets/images/menu/teh_air_mineral.jpg',
+    kategori: 'Minuman',
+  ),
+];
+
+bool isAssetPath(String? path) =>
+    path != null && path.trim().startsWith('assets/');
 
 // ============================================================================
 // PALET WARNA ADAPTIF (DARK MODE & LIGHT MODE)
@@ -39,15 +104,15 @@ class AppPalette {
   Color get onGold => isDark ? const Color(0xFF12100C) : Colors.white;
 }
 
-class KantinFakdaPOSApp extends StatefulWidget {
-  const KantinFakdaPOSApp({super.key});
+class AplikasiKasirKantinApp extends StatefulWidget {
+  const AplikasiKasirKantinApp({super.key});
 
   @override
-  State<KantinFakdaPOSApp> createState() => _KantinFakdaPOSAppState();
+  State<AplikasiKasirKantinApp> createState() => _AplikasiKasirKantinAppState();
 }
 
-class _KantinFakdaPOSAppState extends State<KantinFakdaPOSApp> {
-  static const String _keyTheme = 'kantin_fakda_is_dark_v2';
+class _AplikasiKasirKantinAppState extends State<AplikasiKasirKantinApp> {
+  static const String _keyTheme = 'kasir_kantin_is_dark_v1';
   bool _isDarkMode = true;
 
   @override
@@ -75,7 +140,7 @@ class _KantinFakdaPOSAppState extends State<KantinFakdaPOSApp> {
     final pal = AppPalette(_isDarkMode);
 
     return MaterialApp(
-      title: 'Kasir Kantin Kontainer FAKDA',
+      title: 'Aplikasi Kasir Kantin',
       debugShowCheckedModeBanner: false,
       themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
       theme: ThemeData.light(useMaterial3: true).copyWith(
@@ -251,10 +316,10 @@ class ProfilToko {
   });
 
   factory ProfilToko.defaultProfil() => const ProfilToko(
-        namaKantin: 'Kantin Kontainer FAKDA',
+        namaKantin: 'Aplikasi Kasir Kantin',
         alamat:
             'Jl. Lingkar Salatiga Km. 2, Pulutan, Kec. Sidorejo, Kota Salatiga',
-        lokasiKampus: 'Dekat Lapangan Voli • Depan FAKDA UIN Salatiga',
+        lokasiKampus: 'Area Kantin Kampus • UIN Salatiga',
         slogan: 'Teman makan santai, pilihan menu beragam.',
         namaPemilik: 'Muhamad Sholahuddin Al Ayubi (7310260035)',
       );
@@ -268,7 +333,7 @@ class ProfilToko {
       };
 
   factory ProfilToko.fromJson(Map<String, dynamic> json) => ProfilToko(
-        namaKantin: json['namaKantin'] as String? ?? 'Kantin Kontainer FAKDA',
+        namaKantin: json['namaKantin'] as String? ?? 'Aplikasi Kasir Kantin',
         alamat: json['alamat'] as String? ?? '',
         lokasiKampus: json['lokasiKampus'] as String? ?? '',
         slogan: json['slogan'] as String? ?? '',
@@ -277,7 +342,7 @@ class ProfilToko {
 }
 
 // ============================================================================
-// HELPER FORMATTER & WIDGET ANIMASI CLEAN
+// HELPER FORMATTER & WIDGET FOTO HYBRID (ASSET TEMPLATE + GALERI HP)
 // ============================================================================
 
 String formatRupiah(int angka) {
@@ -341,8 +406,19 @@ Color warnaKategori(String kategori) {
 }
 
 Widget bangunFotoMenu(MenuItem item, AppPalette pal, {double iconSize = 38}) {
-  final path = item.imagePath;
+  final path = item.imagePath?.trim();
   if (path != null && path.isNotEmpty) {
+    // 1. Jika foto berasal dari template bawaan folder assets/
+    if (isAssetPath(path)) {
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, __, ___) => _fallbackIkonMenu(item, pal, iconSize),
+      );
+    }
+    // 2. Jika foto berasal dari unggahan galeri smartphone
     final file = File(path);
     if (file.existsSync()) {
       return Image.file(
@@ -354,6 +430,7 @@ Widget bangunFotoMenu(MenuItem item, AppPalette pal, {double iconSize = 38}) {
       );
     }
   }
+  // 3. Cadangan ikon kategori jika tanpa foto / file belum tersedia
   return _fallbackIkonMenu(item, pal, iconSize);
 }
 
@@ -420,9 +497,9 @@ class MainPosScreen extends StatefulWidget {
 }
 
 class _MainPosScreenState extends State<MainPosScreen> {
-  static const String _keyMenu = 'kantin_fakda_menus_v1';
-  static const String _keyTransaksi = 'kantin_fakda_transaksi_v1';
-  static const String _keyProfil = 'kantin_fakda_profil_v1';
+  static const String _keyMenu = 'kasir_kantin_menus_v2';
+  static const String _keyTransaksi = 'kasir_kantin_transaksi_v1';
+  static const String _keyProfil = 'kasir_kantin_profil_v1';
 
   int _tabIndex = 0;
   bool _sedangMemuat = true;
@@ -438,7 +515,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
       TextEditingController(text: '7310260035');
   final TextEditingController _uangTunaiController = TextEditingController();
 
-  // Controller Profil (Disimpan di State agar tidak kaku saat diketik)
+  // Controller Profil
   late final TextEditingController _profilNamaCtrl;
   late final TextEditingController _profilLokasiCtrl;
   late final TextEditingController _profilAlamatCtrl;
@@ -493,6 +570,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Makanan',
           harga: 1000,
           laris: true,
+          imagePath: 'assets/images/menu/tusuk_jajanan.jpg',
         ),
         MenuItem(
           id: 'c1',
@@ -500,6 +578,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Cemilan',
           harga: 2000,
           laris: true,
+          imagePath: 'assets/images/menu/chiki.jpg',
         ),
         MenuItem(
           id: 'm2',
@@ -507,6 +586,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Makanan',
           harga: 5000,
           laris: true,
+          imagePath: 'assets/images/menu/roti_sari_roti.jpg',
         ),
         MenuItem(
           id: 'c2',
@@ -514,6 +594,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Cemilan',
           harga: 2000,
           laris: true,
+          imagePath: 'assets/images/menu/beng_beng.jpg',
         ),
         MenuItem(
           id: 'm3',
@@ -521,12 +602,14 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Makanan',
           harga: 5000,
           laris: true,
+          imagePath: 'assets/images/menu/pop_mie.jpg',
         ),
         MenuItem(
           id: 'm4',
           nama: 'Mie Instan (Goreng/Kuah)',
           kategori: 'Makanan',
           harga: 3500,
+          imagePath: 'assets/images/menu/mie_instan.jpg',
         ),
         MenuItem(
           id: 'm5',
@@ -534,6 +617,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Makanan',
           harga: 1000,
           laris: true,
+          imagePath: 'assets/images/menu/gorengan.jpg',
         ),
         MenuItem(
           id: 'd1',
@@ -541,6 +625,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Minuman',
           harga: 3000,
           laris: true,
+          imagePath: 'assets/images/menu/kopi_sachet.jpg',
         ),
         MenuItem(
           id: 'd2',
@@ -548,18 +633,21 @@ class _MainPosScreenState extends State<MainPosScreen> {
           kategori: 'Minuman',
           harga: 2000,
           laris: true,
+          imagePath: 'assets/images/menu/nutrisari_popice.jpg',
         ),
         MenuItem(
           id: 'd3',
           nama: 'Susu Sachet (Frisian Flag/Milo)',
           kategori: 'Minuman',
           harga: 3000,
+          imagePath: 'assets/images/menu/susu_sachet.jpg',
         ),
         MenuItem(
           id: 'd4',
           nama: 'Teh Gelas / Air Mineral',
           kategori: 'Minuman',
           harga: 1000,
+          imagePath: 'assets/images/menu/teh_air_mineral.jpg',
         ),
       ];
 
@@ -585,10 +673,10 @@ class _MainPosScreenState extends State<MainPosScreen> {
             .map((e) => MenuItem.fromJson(e as Map<String, dynamic>))
             .toList();
       } catch (_) {
-        _daftarMenu = _menuDefaultAwal();
+        _daftarMenu = List<MenuItem>.from(_menuDefaultAwal());
       }
     } else {
-      _daftarMenu = _menuDefaultAwal();
+      _daftarMenu = List<MenuItem>.from(_menuDefaultAwal());
       await _simpanMenuKeDisk();
     }
 
@@ -627,6 +715,16 @@ class _MainPosScreenState extends State<MainPosScreen> {
     setState(() {
       _profil = profilBaru;
     });
+  }
+
+  Future<void> _pulihkanMenuTemplate() async {
+    setState(() {
+      _daftarMenu = List<MenuItem>.from(_menuDefaultAwal());
+      _keranjang.clear();
+      _manualNominalController.clear();
+    });
+    await _simpanMenuKeDisk();
+    _tampilkanNotif('11 menu & template foto berhasil dipulihkan!');
   }
 
   Future<String?> _salinFotoKePenyimpananPermanen(XFile pickedFile) async {
@@ -729,7 +827,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
     return RegExp(r'^\d{9,12}$').hasMatch(nim);
   }
 
-  // Logika Percabangan UTS (Bab II Poin 2.3 & 2.4) dengan label bersih untuk kasir
   ({
     bool statusMahasiswa,
     int totalBelanja,
@@ -873,7 +970,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
   }
 
   // ==========================================================================
-  // MODAL TAMBAH / EDIT MENU + PILIH FOTO DARI GALERI HP
+  // MODAL TAMBAH / EDIT MENU + FOTO GALERI HP + TEMPLATE FOTO BAWAAN
   // ==========================================================================
 
   Future<void> _bukaFormMenu({MenuItem? menuEdit}) async {
@@ -913,10 +1010,43 @@ class _MainPosScreenState extends State<MainPosScreen> {
               }
             }
 
-            final bool adaFotoValid = !hapusFoto &&
+            final bool fotoIsAsset =
+                !hapusFoto && isAssetPath(pathFotoSementara);
+            final bool fotoIsFile = !hapusFoto &&
+                !fotoIsAsset &&
                 pathFotoSementara != null &&
                 pathFotoSementara!.isNotEmpty &&
                 File(pathFotoSementara!).existsSync();
+            final bool adaFotoValid = fotoIsAsset || fotoIsFile;
+
+            Widget buildPreviewImage() {
+              if (fotoIsAsset) {
+                return Image.asset(
+                  pathFotoSementara!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        ikonKategori(kategoriTerpilih),
+                        size: 38,
+                        color: warnaKategori(kategoriTerpilih),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'File template belum diunggah ke assets/',
+                        style: TextStyle(
+                            color: pal.textSecondary, fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return Image.file(
+                File(pathFotoSementara!),
+                fit: BoxFit.cover,
+              );
+            }
 
             return Padding(
               padding: EdgeInsets.only(
@@ -966,10 +1096,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
                               ? Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Image.file(
-                                      File(pathFotoSementara!),
-                                      fit: BoxFit.cover,
-                                    ),
+                                    buildPreviewImage(),
                                     Positioned(
                                       bottom: 10,
                                       right: 10,
@@ -1016,7 +1143,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      'Otomatis tersimpan permanen di perangkat',
+                                      'Atau pilih template foto di bawah',
                                       style: TextStyle(
                                           color: pal.textSecondary,
                                           fontSize: 11),
@@ -1043,6 +1170,89 @@ class _MainPosScreenState extends State<MainPosScreen> {
                                   color: Colors.redAccent, fontSize: 12)),
                         ),
                       ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Template Foto Bawaan',
+                      style: TextStyle(
+                        color: pal.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 78,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: kTemplateFotoMenu.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (context, idx) {
+                          final tpl = kTemplateFotoMenu[idx];
+                          final terpilih =
+                              !hapusFoto && pathFotoSementara == tpl.path;
+                          return GestureDetector(
+                            onTap: () {
+                              setModalState(() {
+                                pathFotoSementara = tpl.path;
+                                hapusFoto = false;
+                              });
+                            },
+                            child: Container(
+                              width: 72,
+                              decoration: BoxDecoration(
+                                color: pal.cardAlt,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: terpilih ? pal.gold : pal.border,
+                                  width: terpilih ? 2 : 1,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: ClipRRect(
+                                      borderRadius: const BorderRadius.vertical(
+                                        top: Radius.circular(10),
+                                      ),
+                                      child: Image.asset(
+                                        tpl.path,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Center(
+                                          child: Icon(
+                                            ikonKategori(tpl.kategori),
+                                            size: 20,
+                                            color: warnaKategori(tpl.kategori),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 3, vertical: 3),
+                                    child: Text(
+                                      tpl.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: terpilih
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                        color: terpilih
+                                            ? pal.gold
+                                            : pal.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: namaCtrl,
@@ -1271,7 +1481,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
           ],
         ),
         actions: [
-          // Tombol Cepat Switch Dark / Light Mode dengan Animasi Putar Halus
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: InkWell(
@@ -1562,7 +1771,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ),
           ),
           const SizedBox(height: 16),
-
           Row(
             children: [
               Expanded(
@@ -1639,7 +1847,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ],
           ),
           const SizedBox(height: 20),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1800,7 +2007,7 @@ class _MainPosScreenState extends State<MainPosScreen> {
   }
 
   // ==========================================================================
-  // TAB 2: MENU (KATALOG + CRUD + UPLOAD FOTO DARI GALERI HP)
+  // TAB 2: MENU (KATALOG + CRUD + TEMPLATE FOTO + UPLOAD GALERI HP)
   // ==========================================================================
 
   Widget _buildTabMenu(AppPalette pal) {
@@ -2127,8 +2334,41 @@ class _MainPosScreenState extends State<MainPosScreen> {
     );
   }
 
+  void _konfirmasiPulihkanMenu(AppPalette pal) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: pal.card,
+        title: Text('Pulihkan Menu Template?',
+            style: TextStyle(color: pal.textPrimary)),
+        content: Text(
+          'Daftar menu akan dikembalikan ke 11 menu awal lengkap dengan template fotonya. Riwayat transaksi dan profil kantin tetap aman.',
+          style: TextStyle(color: pal.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Batal', style: TextStyle(color: pal.textSecondary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: pal.gold,
+              foregroundColor: pal.onGold,
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await _pulihkanMenuTemplate();
+            },
+            child: const Text('Pulihkan',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ==========================================================================
-  // TAB 3: PESANAN / KASIR (100% CLEAN UI TANPA KODE BOCOR)
+  // TAB 3: PESANAN / KASIR
   // ==========================================================================
 
   Widget _buildTabPesanan(AppPalette pal) {
@@ -2142,7 +2382,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Rincian Pesanan Aktif
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -2258,8 +2497,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
                   ),
           ),
           const SizedBox(height: 14),
-
-          // Input Nominal Belanja (Bahasa Manusia Clean)
           TextField(
             controller: _manualNominalController,
             keyboardType: TextInputType.number,
@@ -2277,8 +2514,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ),
           ),
           const SizedBox(height: 14),
-
-          // Kartu Kategori Pembeli & Verifikasi NIM (Clean & Tidak Bertabrakan)
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -2475,8 +2710,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ),
           ),
           const SizedBox(height: 14),
-
-          // Pilihan Metode Pembayaran (QRIS / Tunai)
           Row(
             children: ['QRIS', 'CASH'].map((metode) {
               final aktif = _metodeBayar == metode;
@@ -2522,8 +2755,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             }).toList(),
           ),
           const SizedBox(height: 14),
-
-          // Ringkasan Tagihan Clean (Tanpa Variabel Snake_Case)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -2549,7 +2780,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
                         ),
                       ),
                     ),
-                    // Tombol info kecil jika dosen ingin melihat detail logika UTS
                     GestureDetector(
                       onTap: () => _tampilkanInfoLogikaUts(
                           pal, hasil.detailLogikaUts),
@@ -2589,8 +2819,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ),
           ),
           const SizedBox(height: 12),
-
-          // QRIS atau Kalkulator Kembalian Tunai dengan Transisi Halus
           AnimatedCrossFade(
             duration: const Duration(milliseconds: 240),
             crossFadeState: hasil.totalAkhir <= 0
@@ -2671,7 +2899,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
                   ),
           ),
           const SizedBox(height: 16),
-
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -2920,11 +3147,11 @@ class _MainPosScreenState extends State<MainPosScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('${it.qty}x ${it.nama}',
-                          style:
-                              TextStyle(fontSize: 12.5, color: pal.textPrimary)),
+                          style: TextStyle(
+                              fontSize: 12.5, color: pal.textPrimary)),
                       Text(formatRupiah(it.harga * it.qty),
-                          style:
-                              TextStyle(fontSize: 12.5, color: pal.textPrimary)),
+                          style: TextStyle(
+                              fontSize: 12.5, color: pal.textPrimary)),
                     ],
                   ),
                 )),
@@ -3068,7 +3295,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ],
           ),
           const SizedBox(height: 12),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
             decoration: BoxDecoration(
@@ -3126,7 +3352,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ),
           ),
           const SizedBox(height: 14),
-
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(18),
@@ -3170,7 +3395,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
             ),
           ),
           const SizedBox(height: 16),
-
           Text(
             'Rincian Produk Terjual',
             style: TextStyle(
@@ -3227,7 +3451,6 @@ class _MainPosScreenState extends State<MainPosScreen> {
               ),
             ),
           const SizedBox(height: 16),
-
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -3264,7 +3487,7 @@ Total Diskon: ${formatRupiah(totalDiskon)}
   }
 
   // ==========================================================================
-  // TAB 6: PROFIL & PENGATURAN TEMA (CLEAN & RESPONSIF)
+  // TAB 6: PROFIL, TEMA & PULIHKAN MENU TEMPLATE
   // ==========================================================================
 
   Widget _buildTabProfil(AppPalette pal) {
@@ -3273,7 +3496,6 @@ Total Diskon: ${formatRupiah(totalDiskon)}
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Kartu Pratinjau Identitas Kantin
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -3315,8 +3537,6 @@ Total Diskon: ${formatRupiah(totalDiskon)}
             ),
           ),
           const SizedBox(height: 14),
-
-          // Kartu Pengaturan Tema (Dark Mode / Light Mode)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -3425,8 +3645,52 @@ Total Diskon: ${formatRupiah(totalDiskon)}
             ),
           ),
           const SizedBox(height: 14),
-
-          // Kartu Form Edit Identitas Kantin
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: pal.card,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: pal.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Data Menu Template',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    color: pal.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Gunakan tombol ini jika ingin mengembalikan 11 menu awal lengkap dengan foto template bawaan.',
+                  style: TextStyle(color: pal.textSecondary, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: pal.gold,
+                      side: BorderSide(color: pal.gold),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: () => _konfirmasiPulihkanMenu(pal),
+                    icon: const Icon(Icons.restore_rounded, size: 18),
+                    label: const Text(
+                      'Pulihkan 11 Menu & Foto Template',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -3495,7 +3759,7 @@ Total Diskon: ${formatRupiah(totalDiskon)}
                     onPressed: () async {
                       final profilBaru = ProfilToko(
                         namaKantin: _profilNamaCtrl.text.trim().isEmpty
-                            ? 'Kantin Kontainer FAKDA'
+                            ? 'Aplikasi Kasir Kantin'
                             : _profilNamaCtrl.text.trim(),
                         lokasiKampus: _profilLokasiCtrl.text.trim(),
                         alamat: _profilAlamatCtrl.text.trim(),
