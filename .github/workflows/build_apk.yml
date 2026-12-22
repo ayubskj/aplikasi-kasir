@@ -28,9 +28,56 @@ jobs:
           rm -rf test
           cp /tmp/main.dart lib/main.dart
 
-          # Kembalikan folder assets termasuk foto template menu
+          # Kembalikan folder assets
           mkdir -p assets/images/menu
           cp -r /tmp/assets/* assets/ 2>/dev/null || true
+
+          # Potong otomatis 1 foto kolase (3x4) menjadi 11 file menu terpisah
+          KOLASE=""
+          for f in assets/images/menu/kolase_menu.jpg assets/images/menu/kolase_menu.jpeg assets/images/menu/kolase_menu.png; do
+            if [ -f "$f" ]; then KOLASE="$f"; break; fi
+          done
+          if [ -n "$KOLASE" ]; then
+            python3 -c "import PIL" 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+            KOLASE_PATH="$KOLASE" python3 - <<'EOF'
+          import os
+          from PIL import Image
+
+          img = Image.open(os.environ["KOLASE_PATH"]).convert("RGB")
+          w, h = img.size
+          cols, rows = 3, 4
+          cw, ch = w / cols, h / rows
+
+          # Urutan kiri ke kanan, atas ke bawah (kotak ke-12 dilewati)
+          nama_file = [
+              "tusuk_jajanan.jpg",
+              "chiki.jpg",
+              "roti_sari_roti.jpg",
+              "beng_beng.jpg",
+              "pop_mie.jpg",
+              "mie_instan.jpg",
+              "gorengan.jpg",
+              "kopi_sachet.jpg",
+              "nutrisari_popice.jpg",
+              "susu_sachet.jpg",
+              "teh_air_mineral.jpg",
+          ]
+
+          pad_x = int(cw * 0.015)
+          pad_top = int(ch * 0.015)
+          potong_bawah = int(ch * 0.12)
+
+          for i, nama in enumerate(nama_file):
+              r, c = divmod(i, cols)
+              left = int(c * cw) + pad_x
+              top = int(r * ch) + pad_top
+              right = int((c + 1) * cw) - pad_x
+              bottom = int((r + 1) * ch) - potong_bawah
+              crop = img.crop((left, top, right, bottom))
+              crop.save(f"assets/images/menu/{nama}", "JPEG", quality=85)
+          EOF
+            rm -f "$KOLASE"
+          fi
 
           # Install plugin penyimpanan permanen & pemilih foto galeri HP
           flutter pub add shared_preferences image_picker path_provider
